@@ -21,7 +21,7 @@ router.post('/login', async (req, res) => {
     if (!isMatch) return res.status(401).json({ success: false, message: 'Invalid credentials' });
 
     const token = getSignedJwtToken(user._id);
-    res.status(200).json({ success: true, token, role: user.role, year: user.year, batch: user.batch });
+    res.status(200).json({ success: true, token, role: user.role, year: user.year, batch: user.batch, username: user.username });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
