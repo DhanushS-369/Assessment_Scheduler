@@ -1,55 +1,92 @@
 import { useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import { toast } from 'sonner';
+import { Loader2 } from 'lucide-react';
 
 export default function Login() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!username || !password) {
+      toast.error('Please fill in all fields.');
+      return;
+    }
+    setLoading(true);
+    const t = toast.loading('Signing in...');
     const success = await login(username, password);
+    setLoading(false);
     if (success) {
+      toast.success('Welcome back!', { id: t });
       const role = localStorage.getItem('role');
       if (role === 'admin') navigate('/admin');
-      if (role === 'rep') navigate('/rep');
+      else if (role === 'rep') navigate('/rep');
     } else {
-      alert('Login failed. Please check credentials.');
+      toast.error('Invalid username or password.', { id: t });
     }
   };
 
   return (
-    <div className="flex h-[70vh] items-center justify-center">
-      <div className="card w-full max-w-sm px-6 py-10 sm:px-10 border-t-4 border-blue-600">
-        <h2 className="text-2xl font-bold text-gray-900 tracking-tight text-center mb-1">Sign in</h2>
-        <p className="text-sm text-gray-500 text-center mb-8">Access the scheduling portal</p>
-        
-        <form onSubmit={handleSubmit} className="space-y-6">
+    <div className="w-full max-w-md">
+      {/* Logo */}
+      <div className="flex flex-col items-center mb-8">
+        <div className="h-12 w-12 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-lg mb-4 shadow-md">
+          AS
+        </div>
+        <h1 className="text-2xl font-bold text-gray-900 tracking-tight">AssessScheduler</h1>
+        <p className="text-sm text-gray-500 mt-1">CSE Department Portal</p>
+      </div>
+
+      {/* Card */}
+      <div className="card px-8 py-8">
+        <h2 className="text-lg font-semibold text-gray-900 mb-1">Sign in to your account</h2>
+        <p className="text-sm text-gray-500 mb-7">Enter your credentials to continue.</p>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="label-text">Username</label>
-            <input 
-              type="text" 
-              className="input-field" 
+            <label htmlFor="username" className="label-text">Username</label>
+            <input
+              id="username"
+              type="text"
+              autoComplete="username"
               required
-              value={username} onChange={e => setUsername(e.target.value)} 
+              className="input-field"
+              placeholder="admin or rep_y2_n"
+              value={username}
+              onChange={e => setUsername(e.target.value)}
             />
           </div>
           <div>
-            <label className="label-text">Password</label>
-            <input 
-              type="password" 
-              className="input-field" 
+            <label htmlFor="password" className="label-text">Password</label>
+            <input
+              id="password"
+              type="password"
+              autoComplete="current-password"
               required
-              value={password} onChange={e => setPassword(e.target.value)} 
+              className="input-field"
+              placeholder="••••••••"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
             />
           </div>
-          <button type="submit" className="btn-primary w-full">
-            Sign in
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn-primary w-full mt-2"
+          >
+            {loading ? <><Loader2 className="animate-spin h-4 w-4 mr-2" /> Signing in…</> : 'Sign in'}
           </button>
         </form>
       </div>
+
+      <p className="text-center mt-6 text-sm text-gray-500">
+        <Link to="/" className="text-blue-600 hover:text-blue-700 font-medium">← Back to Timetable</Link>
+      </p>
     </div>
   );
 }
